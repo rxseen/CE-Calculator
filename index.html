@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coulombic Efficiency Calculator</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f5f5f4;
+      --color-background-tertiary: #eeede8;
+      --color-background-warning: #faeeda;
+      --color-text-primary: #1a1a18;
+      --color-text-secondary: #5f5e5a;
+      --color-text-tertiary: #888780;
+      --color-text-warning: #ba7517;
+      --color-border-tertiary: rgba(0,0,0,0.12);
+      --color-border-secondary: rgba(0,0,0,0.25);
+      --color-border-primary: rgba(0,0,0,0.38);
+      --border-radius-md: 8px;
+      --border-radius-lg: 12px;
+      --font-sans: system-ui, -apple-system, sans-serif;
+      --font-mono: ui-monospace, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1e1e1c;
+        --color-background-secondary: #2a2a28;
+        --color-background-tertiary: #242422;
+        --color-background-warning: #3a2e10;
+        --color-text-primary: #f0efe8;
+        --color-text-secondary: #a8a79f;
+        --color-text-tertiary: #6e6d68;
+        --color-text-warning: #ef9f27;
+        --color-border-tertiary: rgba(255,255,255,0.10);
+        --color-border-secondary: rgba(255,255,255,0.20);
+        --color-border-primary: rgba(255,255,255,0.32);
+      }
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-background-tertiary);
+      color: var(--color-text-primary);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .page-header {
+      max-width: 780px;
+      margin: 0 auto 1.5rem;
+    }
+    .page-header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 4px;
+    }
+    .page-header p {
+      font-size: 13px;
+      color: var(--color-text-secondary);
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .sec-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+
+    .card {
+      background: var(--color-background-primary);
+      border: 0.5px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .unit { font-size: 11px; color: var(--color-text-tertiary); margin-left: 3px; }
+
+    input[type=number], select {
+      width: 100%;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+      outline: none;
+      transition: border-color .15s;
+    }
+    input[type=number]:focus, select:focus {
+      border-color: var(--color-border-primary);
+      box-shadow: 0 0 0 2px rgba(0,0,0,0.06);
+    }
+
+    button {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      padding: 7px 14px;
+      border: 0.5px solid var(--color-border-secondary);
+      border-radius: var(--border-radius-md);
+      background: transparent;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: background .15s;
+    }
+    button:hover { background: var(--color-background-secondary); }
+    button.primary {
+      width: 100%;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    .grid-wrap { overflow-x: auto; }
+
+    table { border-collapse: collapse; font-size: 12px; min-width: 100%; }
+    th {
+      font-size: 11px; font-weight: 500;
+      color: var(--color-text-secondary);
+      padding: 6px 8px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      white-space: nowrap;
+      text-align: center;
+    }
+    th.rh { text-align: left; }
+    td {
+      padding: 5px 4px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      text-align: center;
+      vertical-align: middle;
+    }
+    td.rh { padding: 5px 8px; text-align: left; vertical-align: middle; }
+    td input[type=number] { width: 68px; text-align: center; padding: 4px 5px; }
+    tr:last-child td { border-bottom: none; }
+
+    select.cpd-sel {
+      width: 100%;
+      font-size: 12px;
+      padding: 5px 6px;
+    }
+
+    .n-badge {
+      display: inline-block;
+      font-size: 10px;
+      color: var(--color-text-tertiary);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .metric {
+      background: var(--color-background-secondary);
+      border-radius: var(--border-radius-md);
+      padding: .875rem 1rem;
+    }
+    .metric-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 3px; }
+    .metric-val { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+    .metric-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+
+    .bar-bg {
+      background: var(--color-border-tertiary);
+      border-radius: 4px; height: 6px;
+      overflow: hidden; margin-top: 5px;
+    }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+
+    .warn {
+      font-size: 12px;
+      color: var(--color-text-warning);
+      background: var(--color-background-warning);
+      border-radius: var(--border-radius-md);
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    .tp-inputs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tp-inputs input { width: 54px; }
+
+    footer {
+      max-width: 780px;
+      margin: 2rem auto 0;
+      font-size: 11px;
+      color: var(--color-text-tertiary);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Coulombic efficiency calculator</h1>
+  <p>Electrochemical VFA-to-hydrogen system &mdash; enter constant current &amp; voltage, then VFA concentrations per compound per timepoint.</p>
+</div>
+
+<div class="container">
+
+  <p class="sec-label">System settings</p>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div class="field">
+        <label>Current (constant) <span class="unit">A</span></label>
+        <input type="number" id="curr" value="0.050" min="0" step="0.001" onchange="calc()">
+      </div>
+      <div class="field">
+        <label>Voltage (constant) <span class="unit">V</span></label>
+        <input type="number" id="volt" value="0.85" min="0" step="0.01" onchange="calc()">
+      </div>
+      <div class="field">
+        <label>Reactor volume <span class="unit">L</span></label>
+        <input type="number" id="vol" value="0.5" min="0.001" step="0.001" onchange="calc()">
+      </div>
+    </div>
+  </div>
+
+  <p class="sec-label">VFA concentration data &mdash; mmol/L per compound per timepoint</p>
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <div class="field" style="margin:0">
+        <label style="display:inline">Timepoints</label>
+        <input type="number" id="n-tp" value="5" min="2" max="24" style="width:54px;margin-left:6px" onchange="buildGrid()">
+      </div>
+      <div class="field" style="margin:0">
+        <label style="display:inline">Compounds</label>
+        <input type="number" id="n-cpd" value="4" min="1" max="7" style="width:54px;margin-left:6px" onchange="buildGrid()">
+      </div>
+      <button onclick="loadExample()"><i class="ti ti-refresh"></i> Load example</button>
+    </div>
+
+    <div style="margin-bottom:10px">
+      <span style="font-size:12px;color:var(--color-text-secondary);margin-right:8px">Timepoint hours:</span>
+      <div class="tp-inputs" id="tp-row"></div>
+    </div>
+
+    <div class="grid-wrap">
+      <table id="vfa-grid"></table>
+    </div>
+  </div>
+
+  <button class="primary" onclick="calc()">Calculate coulombic efficiency</button>
+
+  <div id="warn-box" style="display:none" class="warn"></div>
+
+  <div id="results" style="display:none">
+    <p class="sec-label">Results</p>
+    <div class="metrics-grid" id="metric-cards"></div>
+
+    <p class="sec-label" style="margin-top:.25rem">Per-compound breakdown</p>
+    <div class="card" style="padding:.75rem 1rem">
+      <div class="grid-wrap">
+        <table>
+          <thead id="cpd-thead"></thead>
+          <tbody id="cpd-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>F = 96,485 C/mol &nbsp;&bull;&nbsp; Q<sub>actual</sub> = I &times; &Delta;t &nbsp;&bull;&nbsp; Q<sub>theoretical</sub> = &Sigma; n &times; F &times; &Delta;mol<sub>VFA</sub></footer>
+
+<script>
+const F = 96485;
+
+const VFA_LIB = [
+  { name: 'Acetic acid (C2)',     formula: 'CH\u2083COOH',    n: 8  },
+  { name: 'Propionic acid (C3)',  formula: 'C\u2082H\u2085COOH', n: 14 },
+  { name: 'Butyric acid (C4)',    formula: 'C\u2083H\u2087COOH', n: 20 },
+  { name: 'Valeric acid (C5)',    formula: 'C\u2084H\u2089COOH', n: 26 },
+  { name: 'Caproic acid (C6)',    formula: 'C\u2085H\u2081\u2081COOH', n: 32 },
+  { name: 'Heptanoic acid (C7)', formula: 'C\u2086H\u2081\u2083COOH', n: 38 },
+  { name: 'Lactic acid',          formula: 'C\u2083H\u2086O\u2083',   n: 12 },
+  { name: 'Formic acid',          formula: 'HCOOH',             n: 2  },
+  { name: 'Custom (set n)',        formula: '',                  n: null },
+];
+
+let tpTimes = [];
+
+function makeSelOptions(selectedIdx) {
+  return VFA_LIB.map((v, i) =>
+    `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${v.name} &mdash; n=${v.n ?? '?'}</option>`
+  ).join('');
+}
+
+function onSelChange(c) {
+  const idx = parseInt(document.getElementById('sel-' + c).value);
+  const vfa = VFA_LIB[idx];
+  document.getElementById('custom-n-' + c).style.display = vfa.n === null ? 'inline-flex' : 'none';
+  const badge = document.getElementById('nbadge-' + c);
+  if (badge) badge.textContent = vfa.n !== null ? 'n=' + vfa.n : '';
+  calc();
+}
+
+function getN(c) {
+  const idx = parseInt(document.getElementById('sel-' + c).value);
+  const vfa = VFA_LIB[idx];
+  if (vfa.n === null) return parseInt(document.getElementById('custom-n-val-' + c)?.value) || 8;
+  return vfa.n;
+}
+
+function getVFAName(c) {
+  const idx = parseInt(document.getElementById('sel-' + c).value);
+  return VFA_LIB[idx]?.name || 'C' + (c + 1);
+}
+
+function buildGrid() {
+  const nTP = Math.max(2, Math.min(24, parseInt(document.getElementById('n-tp').value) || 5));
+  const nC  = Math.max(1, Math.min(7,  parseInt(document.getElementById('n-cpd').value) || 4));
+
+  const oldG  = {};
+  document.querySelectorAll('#vfa-grid td input[type=number]').forEach(inp => { oldG[inp.id] = inp.value; });
+  const oldSel = {};
+  document.querySelectorAll('#vfa-grid select').forEach(s => { oldSel[s.id] = parseInt(s.value); });
+  const oldTP = {};
+  document.querySelectorAll('#tp-row input').forEach(inp => { oldTP[inp.id] = inp.value; });
+
+  tpTimes = [];
+  const tpRow = document.getElementById('tp-row');
+  tpRow.innerHTML = '';
+  for (let t = 0; t < nTP; t++) {
+    const def = t * 2;
+    const v = oldTP['tp-' + t] !== undefined ? oldTP['tp-' + t] : def;
+    tpTimes.push(parseFloat(v) || 0);
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.id = 'tp-' + t; inp.value = v;
+    inp.min = 0; inp.max = 24; inp.step = 0.5;
+    inp.onchange = () => { tpTimes[t] = parseFloat(inp.value) || 0; updateTPHeaders(); calc(); };
+    tpRow.appendChild(inp);
+  }
+
+  let html = '<thead><tr><th class="rh" style="min-width:190px">Compound</th>';
+  for (let t = 0; t < nTP; t++)
+    html += `<th id="th-${t}">T${t}<br><span style="font-weight:400;color:var(--color-text-tertiary)">${(tpTimes[t] || 0).toFixed(1)}h</span></th>`;
+  html += '</tr></thead><tbody>';
+
+  for (let c = 0; c < nC; c++) {
+    const selIdx = oldSel['sel-' + c] !== undefined ? oldSel['sel-' + c] : c < VFA_LIB.length - 1 ? c : 0;
+    const vfa = VFA_LIB[selIdx];
+    html += `<tr><td class="rh">
+      <select id="sel-${c}" class="cpd-sel" onchange="onSelChange(${c})">${makeSelOptions(selIdx)}</select>
+      <span id="nbadge-${c}" class="n-badge">${vfa.n !== null ? 'n=' + vfa.n : ''}</span>
+      <span id="custom-n-${c}" style="display:${vfa.n === null ? 'inline-flex' : 'none'};align-items:center;gap:3px;margin-top:3px">
+        <span style="font-size:11px;color:var(--color-text-secondary)">n=</span>
+        <input type="number" id="custom-n-val-${c}" value="8" min="1" max="60" style="width:46px" onchange="calc()">
+      </span>
+    </td>`;
+    for (let t = 0; t < nTP; t++) {
+      const id = `g-${c}-${t}`;
+      const v = oldG[id] !== undefined ? oldG[id] : '';
+      html += `<td><input type="number" id="${id}" value="${v}" min="0" step="0.01" placeholder="&mdash;" onchange="calc()"></td>`;
+    }
+    html += '</tr>';
+  }
+  html += '</tbody>';
+  document.getElementById('vfa-grid').innerHTML = html;
+  calc();
+}
+
+function updateTPHeaders() {
+  const nTP = parseInt(document.getElementById('n-tp').value) || 5;
+  for (let t = 0; t < nTP; t++) {
+    const th = document.getElementById('th-' + t);
+    if (th) th.innerHTML = `T${t}<br><span style="font-weight:400;color:var(--color-text-tertiary)">${(tpTimes[t] || 0).toFixed(1)}h</span>`;
+  }
+}
+
+function loadExample() {
+  document.getElementById('n-tp').value  = 6;
+  document.getElementById('n-cpd').value = 4;
+  document.getElementById('curr').value  = 0.050;
+  document.getElementById('volt').value  = 0.85;
+  document.getElementById('vol').value   = 0.5;
+  buildGrid();
+  [0, 4, 8, 12, 16, 20].forEach((v, t) => {
+    const el = document.getElementById('tp-' + t);
+    if (el) { el.value = v; tpTimes[t] = v; }
+  });
+  [[12.0,9.8,7.6,5.4,3.8,2.5],[8.5,7.2,6.1,4.9,3.6,2.8],[5.0,4.3,3.7,3.0,2.2,1.6],[3.2,2.8,2.4,1.9,1.4,1.0]]
+    .forEach((row, c) => row.forEach((val, t) => {
+      const el = document.getElementById(`g-${c}-${t}`);
+      if (el) el.value = val;
+    }));
+  updateTPHeaders();
+  calc();
+}
+
+function calc() {
+  const I    = parseFloat(document.getElementById('curr').value) || 0;
+  const V    = parseFloat(document.getElementById('volt').value) || 0;
+  const volL = parseFloat(document.getElementById('vol').value)  || 0.5;
+  const nTP  = parseInt(document.getElementById('n-tp').value)   || 5;
+  const nC   = parseInt(document.getElementById('n-cpd').value)  || 4;
+
+  for (let t = 0; t < nTP; t++)
+    tpTimes[t] = parseFloat(document.getElementById('tp-' + t)?.value) || 0;
+
+  const warnEl = document.getElementById('warn-box');
+  const dt_s   = (tpTimes[nTP - 1] - tpTimes[0]) * 3600;
+  if (dt_s <= 0) {
+    warnEl.textContent = 'First and last timepoint must differ.';
+    warnEl.style.display = 'block';
+    document.getElementById('results').style.display = 'none';
+    return;
+  }
+  warnEl.style.display = 'none';
+
+  const Qactual = I * dt_s;
+  const W       = I * V * dt_s;
+  let totalQth  = 0;
+  const cpdResults = [];
+
+  for (let c = 0; c < nC; c++) {
+    const nVFA  = getN(c);
+    const first = parseFloat(document.getElementById(`g-${c}-0`)?.value);
+    const last  = parseFloat(document.getElementById(`g-${c}-${nTP - 1}`)?.value);
+    const valid = !isNaN(first) && !isNaN(last);
+    const dC    = valid ? Math.max(0, first - last) : null;
+    const dMol  = dC !== null ? (dC * volL) / 1000 : null;
+    const Qth   = dMol !== null ? nVFA * F * dMol : null;
+    if (Qth !== null) totalQth += Qth;
+    cpdResults.push({ name: getVFAName(c), nVFA, dC, dMol, Qth, first, last });
+  }
+
+  const overallCE = totalQth > 0 ? (Qactual / totalQth) * 100 : null;
+  const molH2     = Qactual / (2 * F);
+  const eEff      = W > 0 ? (molH2 * 237200 / W) * 100 : null;
+  const ceColor   = overallCE === null ? 'var(--color-text-secondary)'
+                  : overallCE >= 80   ? '#1D9E75'
+                  : overallCE >= 50   ? '#BA7517' : '#E24B4A';
+
+  document.getElementById('metric-cards').innerHTML = `
+    <div class="metric">
+      <div class="metric-label">Coulombic efficiency</div>
+      <div class="metric-val" style="color:${ceColor}">${overallCE !== null ? overallCE.toFixed(1) + '%' : '&mdash;'}</div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${overallCE !== null ? Math.min(overallCE, 100).toFixed(1) : 0}%;background:${ceColor}"></div></div>
+      <div class="metric-sub">Q<sub>actual</sub> / Q<sub>theoretical</sub></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Charge passed</div>
+      <div class="metric-val">${Qactual.toFixed(2)} C</div>
+      <div class="metric-sub">I &times; &Delta;t</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Theoretical charge</div>
+      <div class="metric-val">${totalQth.toFixed(2)} C</div>
+      <div class="metric-sub">&Sigma; n &times; F &times; &Delta;mol</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Energy input</div>
+      <div class="metric-val">${(W / 3600).toFixed(3)} Wh</div>
+      <div class="metric-sub">I &times; V &times; &Delta;t</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Energy efficiency</div>
+      <div class="metric-val">${eEff !== null ? eEff.toFixed(1) + '%' : '&mdash;'}</div>
+      <div class="metric-sub">&Delta;G<sub>H&sub2;</sub> / W<sub>in</sub></div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">H&sub2; yield (est.)</div>
+      <div class="metric-val">${(molH2 * 1000).toFixed(3)} mmol</div>
+      <div class="metric-sub">Q / 2F</div>
+    </div>`;
+
+  document.getElementById('cpd-thead').innerHTML = `<tr>
+    <th style="text-align:left">Compound</th>
+    <th>n (e&minus;/mol)</th>
+    <th>Initial (mmol/L)</th>
+    <th>Final (mmol/L)</th>
+    <th>Consumed (mmol)</th>
+    <th>Q<sub>th</sub> (C)</th>
+    <th>Share (%)</th>
+  </tr>`;
+
+  document.getElementById('cpd-tbody').innerHTML = cpdResults.map(r => `<tr>
+    <td style="text-align:left;font-size:11px;color:var(--color-text-secondary)">${r.name}</td>
+    <td>${r.nVFA}</td>
+    <td>${!isNaN(r.first) ? r.first.toFixed(3) : '&mdash;'}</td>
+    <td>${!isNaN(r.last)  ? r.last.toFixed(3)  : '&mdash;'}</td>
+    <td>${r.dMol !== null ? (r.dMol * 1000).toFixed(4) : '&mdash;'}</td>
+    <td>${r.Qth  !== null ? r.Qth.toFixed(3)           : '&mdash;'}</td>
+    <td>${r.Qth  !== null && totalQth > 0 ? (r.Qth / totalQth * 100).toFixed(1) + '%' : '&mdash;'}</td>
+  </tr>`).join('');
+
+  document.getElementById('results').style.display = 'block';
+}
+
+buildGrid();
+</script>
+</body>
+</html>
